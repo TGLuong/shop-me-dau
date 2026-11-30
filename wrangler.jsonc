@@ -23,5 +23,13 @@
       "bucket_name": "shop-me-dau-images"
     }
   ],
+  // Giới hạn kho ảnh R2 — Worker từ chối upload khi vượt (chặn phá hoại khi lộ PIN)
+  "vars": {
+    "R2_MAX_TOTAL_MB": "500",
+    "R2_MAX_DAILY_UPLOADS": "300",
+    "R2_MAX_DAILY_MB": "150"
+  },
+  // Dọn ảnh rác mỗi ngày lúc 3h sáng giờ VN
+  "triggers": { "crons": ["0 20 * * *"] },
   "observability": { "enabled": true }
 }

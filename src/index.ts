@@ -5,7 +5,32 @@ type Env = {
   DB: D1Database;
   BUCKET: R2Bucket;
   ASSETS: Fetcher;
+  // Giới hạn R2 (wrangler.jsonc → vars)
+  R2_MAX_TOTAL_MB?: string;
+  R2_MAX_DAILY_UPLOADS?: string;
+  R2_MAX_DAILY_MB?: string;
 };
+
+class QuotaError extends Error {}
+
+const MB = 1024 * 1024;
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+function quotaLimits(env: Env) {
+  return {
+    totalBytes: (Number(env.R2_MAX_TOTAL_MB) || 500) * MB,
+    dailyUploads: Number(env.R2_MAX_DAILY_UPLOADS) || 300,
+    dailyBytes: (Number(env.R2_MAX_DAILY_MB) || 150) * MB,
+  };
+}
+
+async function storageUsage(db: D1Database) {
+  const [total, daily] = await db.batch<{ bytes: number; n: number }>([
+    db.prepare('SELECT COALESCE(SUM(size), 0) AS bytes, COUNT(*) AS n FROM r2_objects'),
+    db.prepare('SELECT COALESCE(SUM(size), 0) AS bytes, COUNT(*) AS n FROM upload_log WHERE created_at > ?').bind(Date.now() - DAY_MS),
+  ]);
+  return { total: total.results[0], daily: daily.results[0] };
+}
 
 type ProductRow = {
   id: string;
@@ -122,15 +147,38 @@ function cleanProduct(body: any) {
 async function deleteImageIfUnused(env: Env, key: string | null) {
   if (!key) return;
   const used = await env.DB.prepare('SELECT 1 FROM products WHERE image_key = ? LIMIT 1').bind(key).first();
-  if (!used) await env.BUCKET.delete(key);
+  if (!used) await deleteObjects(env, [key]);
 }
 
+async function deleteObjects(env: Env, keys: string[]) {
+  if (!keys.length) return;
+  await env.BUCKET.delete(keys);
+  await env.DB.batch(keys.map((k) => env.DB.prepare('DELETE FROM r2_objects WHERE key = ?').bind(k)));
+}
+
+/** Ghi ảnh lên R2 — nơi DUY NHẤT ghi vào bucket, nên mọi giới hạn dung lượng đặt ở đây. */
 async function putImage(env: Env, data: ArrayBuffer | Uint8Array, contentType: string) {
   const ext = IMAGE_TYPES[contentType];
   if (!ext) throw new Error('Định dạng ảnh không hỗ trợ');
-  if (data.byteLength > MAX_IMAGE_BYTES) throw new Error('Ảnh quá lớn (tối đa 3MB)');
+  const size = data.byteLength;
+  if (size > MAX_IMAGE_BYTES) throw new Error('Ảnh quá lớn (tối đa 3MB)');
+
+  const limit = quotaLimits(env);
+  const { total, daily } = await storageUsage(env.DB);
+  if (total.bytes + size > limit.totalBytes) {
+    throw new QuotaError(`Kho ảnh đã đầy (${Math.round(limit.totalBytes / MB)} MB). Hãy xoá bớt sản phẩm/ảnh cũ.`);
+  }
+  if (daily.n + 1 > limit.dailyUploads || daily.bytes + size > limit.dailyBytes) {
+    throw new QuotaError('Đã đạt giới hạn upload ảnh trong 24 giờ. Vui lòng thử lại sau.');
+  }
+
   const key = `products/${crypto.randomUUID()}.${ext}`;
+  const now = Date.now();
   await env.BUCKET.put(key, data, { httpMetadata: { contentType, cacheControl: 'public, max-age=31536000, immutable' } });
+  await env.DB.batch([
+    env.DB.prepare('INSERT INTO r2_objects (key, size, created_at) VALUES (?, ?, ?)').bind(key, size, now),
+    env.DB.prepare('INSERT INTO upload_log (created_at, size) VALUES (?, ?)').bind(now, size),
+  ]);
   return key;
 }
 
@@ -232,8 +280,22 @@ admin.post('/upload', async (c) => {
     const key = await putImage(c.env, await c.req.arrayBuffer(), type);
     return c.json({ key, url: `/img/${key}` });
   } catch (e: any) {
-    return c.json({ error: e.message }, 400);
+    return c.json({ error: e.message }, e instanceof QuotaError ? 429 : 400);
   }
+});
+
+admin.get('/storage', async (c) => {
+  const limit = quotaLimits(c.env);
+  const { total, daily } = await storageUsage(c.env.DB);
+  return c.json({
+    totalMB: +(total.bytes / MB).toFixed(1),
+    maxTotalMB: Math.round(limit.totalBytes / MB),
+    images: total.n,
+    dailyUploads: daily.n,
+    maxDailyUploads: limit.dailyUploads,
+    dailyMB: +(daily.bytes / MB).toFixed(1),
+    maxDailyMB: Math.round(limit.dailyBytes / MB),
+  });
 });
 
 admin.post('/products', async (c) => {
@@ -345,6 +407,7 @@ admin.post('/import', async (c) => {
   const stmts: D1PreparedStatement[] = [db.prepare('DELETE FROM products')];
   const keptKeys = new Set<string>();
   let imported = 0;
+  let imageFailed = 0;
 
   for (let i = 0; i < body.products.length; i++) {
     const raw = body.products[i];
@@ -358,6 +421,7 @@ admin.post('/import', async (c) => {
         imageKey = await putImage(c.env, unb64(dataMatch[2]), dataMatch[1]);
       } catch {
         imageKey = null;
+        imageFailed++;
       }
     } else {
       if (image.startsWith(origin)) image = image.slice(origin.length);
@@ -390,9 +454,9 @@ admin.post('/import', async (c) => {
   await db.batch(stmts);
   // Dọn ảnh không còn dùng
   const orphan = oldKeys.results.map((r) => r.image_key).filter((k) => !keptKeys.has(k));
-  if (orphan.length) await c.env.BUCKET.delete(orphan);
+  await deleteObjects(c.env, orphan);
 
-  return c.json({ imported });
+  return c.json({ imported, imageFailed });
 });
 
 app.route('/api/admin', admin);
@@ -400,4 +464,27 @@ app.route('/api/admin', admin);
 app.all('/api/*', (c) => c.json({ error: 'Not found' }, 404));
 app.all('*', (c) => c.env.ASSETS.fetch(c.req.raw));
 
-export default app;
+/** Cron hằng ngày: xoá ảnh đã upload nhưng không gắn vào sản phẩm nào (quá 24h), dọn log cũ. */
+async function cleanup(env: Env) {
+  const cutoff = Date.now() - DAY_MS;
+  const { results } = await env.DB.prepare(
+    `SELECT key FROM r2_objects
+     WHERE created_at < ? AND key NOT IN (SELECT image_key FROM products WHERE image_key IS NOT NULL)
+     LIMIT 1000`
+  )
+    .bind(cutoff)
+    .all<{ key: string }>();
+  await deleteObjects(env, results.map((r) => r.key));
+  await env.DB.batch([
+    env.DB.prepare('DELETE FROM upload_log WHERE created_at < ?').bind(Date.now() - 2 * DAY_MS),
+    env.DB.prepare('DELETE FROM login_attempts WHERE created_at < ?').bind(cutoff),
+    env.DB.prepare('DELETE FROM admin_sessions WHERE expires_at < ?').bind(Date.now()),
+  ]);
+}
+
+export default {
+  fetch: app.fetch,
+  async scheduled(_event: ScheduledController, env: Env, ctx: ExecutionContext) {
+    ctx.waitUntil(cleanup(env));
+  },
+} satisfies ExportedHandler<Env>;

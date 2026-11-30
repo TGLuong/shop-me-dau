@@ -877,7 +877,17 @@ function openAdminDashboard() {
     document.getElementById('set-shop-zalo').value = state.settings.zaloPhone;
     document.getElementById('set-admin-pin').value = '';
     document.getElementById('set-promo-text').value = state.settings.promoText;
-    openModal('admin-dashboard-modal');
+    openModal('admin-dashboard-modal');    loadStorageUsage();
+}
+
+async function loadStorageUsage() {
+    const el = document.getElementById('storage-usage');
+    try {
+        const u = await api('/api/admin/storage');
+        el.textContent = `Kho ảnh: ${u.totalMB} / ${u.maxTotalMB} MB (${u.images} ảnh) • 24h qua: ${u.dailyUploads}/${u.maxDailyUploads} lượt, ${u.dailyMB}/${u.maxDailyMB} MB`;
+    } catch (e) {
+        el.textContent = 'Không tải được thông tin dung lượng';
+    }
 }
 
 async function saveShopSettings() {
@@ -949,7 +959,7 @@ function importDataJson(event) {
             renderProducts();
             updateCartUI();
             closeModal('admin-dashboard-modal');
-            showToast(`Đã nạp thành công ${res.imported} sản phẩm!`);
+            showToast(`Đã nạp ${res.imported} sản phẩm` + (res.imageFailed ? ` (${res.imageFailed} ảnh không lưu được — kho ảnh đầy hoặc ảnh lỗi)` : '!'), !!res.imageFailed);
         } catch (err) {
             showToast(err.message, true);
         }
