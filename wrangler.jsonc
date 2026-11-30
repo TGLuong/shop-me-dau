@@ -1,6 +1,7 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "shop-me-dau",
+  "account_id": "072b2b807aa78e1286a2a7382a78076a",
   "main": "src/index.ts",
   "compatibility_date": "2026-11-01",
   "workers_dev": true,
@@ -12,8 +13,7 @@
     {
       "binding": "DB",
       "database_name": "shop-me-dau-db",
-      // Thay bằng id thật sau khi chạy: npx wrangler d1 create shop-me-dau-db
-      "database_id": "00000000-0000-0000-0000-000000000000",
+      "database_id": "b2152e7b-f68b-4cb5-a4b2-1b8363528e2d",
       "migrations_dir": "migrations"
     }
   ],
