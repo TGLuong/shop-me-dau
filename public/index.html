@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Shop Mẹ Dâu - Mỹ Phẩm Mini & Sample Chính Hãng</title>
+    <link rel="stylesheet" href="/styles.css">
+    <!-- Google Fonts: Be Vietnam Pro & Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="/vendor/lucide.min.js"></script>
+    <style>
+        body {
+            background-color: #FDFBF9;
+            color: #2A2627;
+            -webkit-tap-highlight-color: transparent;
+        }
+        /* Hide scrollbars for horizontal pills */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        /* Smooth marquee for promo banner */
+        @keyframes marquee {
+            0% { transform: translateX(100%); }
+            100% { transform: translateX(-100%); }
+        }
+        .animate-marquee {
+            display: inline-block;
+            white-space: nowrap;
+            animation: marquee 18s linear infinite;
+        }
+        .animate-marquee:hover {
+            animation-play-state: paused;
+        }
+        /* Custom subtle shadows */
+        .shadow-boutique {
+            box-shadow: 0 4px 20px -2px rgba(42, 38, 39, 0.05);
+        }
+        .shadow-float {
+            box-shadow: 0 10px 25px -5px rgba(200, 125, 132, 0.35);
+        }
+    </style>
+</head>
+<body class="antialiased min-h-screen flex flex-col pb-24">
+
+    <!-- Top Promo Marquee Banner -->
+    <div id="promo-bar" class="bg-boutique-charcoal text-boutique-cream text-xs py-2 overflow-hidden relative z-30">
+        <div class="animate-marquee font-medium tracking-wide" id="promo-text">
+            ✨ Cam kết 100% hàng chính hãng chuẩn Auth - Đầy đủ Bill Sephora / Web hãng - Freeship đơn từ 500k ✨
+        </div>
+    </div>
+
+    <!-- Header Section -->
+    <header class="sticky top-0 z-20 bg-boutique-cream/95 backdrop-blur-md border-b border-boutique-border">
+        <div class="max-w-3xl mx-auto px-4 pt-3.5 pb-3">
+            <div class="flex items-center justify-between gap-2">
+                <div class="flex-1 min-w-0">
+                    <div class="flex items-center gap-2">
+                        <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-boutique-blush text-boutique-roseDark shrink-0">
+                            <i data-lucide="sparkles" class="w-4 h-4"></i>
+                        </span>
+                        <h1 id="display-shop-name" class="font-serif text-lg sm:text-xl font-bold text-boutique-charcoal truncate">
+                            Shop Mẹ Dâu - Mỹ Phẩm Mini & Sample
+                        </h1>
+                    </div>
+                    <p id="display-shop-desc" class="text-[11px] sm:text-xs text-boutique-muted mt-0.5 pl-10 truncate">
+                        Chuyên Sample & Minisize Chính Hãng - Bill Đầy Đủ
+                    </p>
+                </div>
+
+                <!-- Admin Mode Badge / Cart Quick Icon -->
+                <div class="flex items-center gap-2 shrink-0">
+                    <button id="admin-header-badge" onclick="openAdminDashboard()" class="hidden items-center gap-1 bg-amber-100 text-amber-800 border border-amber-300 px-2.5 py-1.5 rounded-full text-xs font-semibold shadow-sm">
+                        <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
+                        <span>Admin</span>
+                    </button>
+                    <button onclick="openCartModal()" class="relative p-2.5 rounded-full bg-boutique-blush text-boutique-charcoal hover:bg-boutique-rose/30 transition">
+                        <i data-lucide="shopping-bag" class="w-5 h-5"></i>
+                        <span id="header-cart-count" class="absolute -top-1 -right-1 bg-boutique-roseDark text-white text-[10px] font-bold w-5 h-5 rounded-full flex items-center justify-center shadow-sm">0</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Search Bar -->
+            <div class="mt-3 relative">
+                <i data-lucide="search" class="w-4 h-4 text-boutique-muted absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                <input type="text" id="search-input" oninput="handleSearch(this.value)"
+                    placeholder="Tìm tên sản phẩm, thương hiệu (VD: Kiehl's, YSL, kem dưỡng...)"
+                    class="w-full bg-white border border-boutique-border rounded-full py-2.5 pl-10 pr-9 text-sm text-boutique-charcoal placeholder-boutique-muted/70 focus:outline-none focus:border-boutique-roseDark transition shadow-sm">
+                <button id="clear-search-btn" onclick="clearSearch()" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-boutique-muted hover:text-boutique-charcoal p-1">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Filter Bars Container -->
+        <div class="max-w-3xl mx-auto px-4 pb-2.5 space-y-2">
+            <!-- Status Filter Tabs -->
+            <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar" id="status-filters">
+                <button onclick="setFilter('status', 'ALL')" data-status="ALL" class="status-pill active px-3 py-1 rounded-full text-xs font-medium whitespace-nowrap transition bg-boutique-charcoal text-white">
+                    Tất cả (<span id="count-all">0</span>)
+                </button>
+                <button onclick="setFilter('status', 'IN_STOCK')" data-status="IN_STOCK" class="status-pill px-3 py-1 rounded-full text-xs font-medium whitespace-nowrap transition bg-white border border-boutique-border text-boutique-charcoal hover:bg-boutique-blush">
+                    🟢 Sẵn hàng (<span id="count-instock">0</span>)
+                </button>
+                <button onclick="setFilter('status', 'PRE_ORDER')" data-status="PRE_ORDER" class="status-pill px-3 py-1 rounded-full text-xs font-medium whitespace-nowrap transition bg-white border border-boutique-border text-boutique-charcoal hover:bg-boutique-blush">
+                    🟡 Đang về (<span id="count-preorder">0</span>)
+                </button>
+                <button onclick="setFilter('status', 'SOLD_OUT')" data-status="SOLD_OUT" class="status-pill px-3 py-1 rounded-full text-xs font-medium whitespace-nowrap transition bg-white border border-boutique-border text-boutique-charcoal hover:bg-boutique-blush">
+                    ⚪ Hết hàng (<span id="count-soldout">0</span>)
+                </button>
+            </div>
+
+            <!-- Category Filter Pills -->
+            <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-0.5" id="category-filters">
+                <button onclick="setFilter('category', 'ALL')" data-cat="ALL" class="cat-pill active px-3 py-1 rounded-lg text-xs font-medium whitespace-nowrap transition bg-boutique-roseDark text-white">
+                    Tất cả danh mục
+                </button>
+                <button onclick="setFilter('category', 'Skincare')" data-cat="Skincare" class="cat-pill px-3 py-1 rounded-lg text-xs font-medium whitespace-nowrap transition bg-boutique-blush/70 text-boutique-charcoal hover:bg-boutique-blush">
+                    Skincare (Dưỡng da)
+                </button>
+                <button onclick="setFilter('category', 'Makeup')" data-cat="Makeup" class="cat-pill px-3 py-1 rounded-lg text-xs font-medium whitespace-nowrap transition bg-boutique-blush/70 text-boutique-charcoal hover:bg-boutique-blush">
+                    Makeup (Trang điểm)
+                </button>
+                <button onclick="setFilter('category', 'Perfume')" data-cat="Perfume" class="cat-pill px-3 py-1 rounded-lg text-xs font-medium whitespace-nowrap transition bg-boutique-blush/70 text-boutique-charcoal hover:bg-boutique-blush">
+                    Nước hoa (Perfume)
+                </button>
+                <button onclick="setFilter('category', 'CleansingSun')" data-cat="CleansingSun" class="cat-pill px-3 py-1 rounded-lg text-xs font-medium whitespace-nowrap transition bg-boutique-blush/70 text-boutique-charcoal hover:bg-boutique-blush">
+                    Chống nắng & Làm sạch
+                </button>
+            </div>
+
+            <!-- Dynamic Brand Filter Pills -->
+            <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-0.5" id="brand-filters">
+                <!-- Populated dynamically via JS -->
+            </div>
+        </div>
+    </header>
+
+    <!-- Admin Quick Action Bar (Only visible when Admin is unlocked) -->
+    <div id="admin-quick-bar" class="hidden max-w-3xl w-full mx-auto px-4 pt-3">
+        <div class="bg-gradient-to-r from-amber-50 to-orange-50 border border-amber-200 rounded-2xl p-3 flex flex-wrap items-center justify-between gap-2 shadow-sm">
+            <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                <span class="text-xs font-semibold text-amber-900">Chế độ Quản lý kho đang bật</span>
+            </div>
+            <div class="flex items-center gap-2">
+                <button onclick="openProductFormModal()" class="bg-boutique-charcoal text-white text-xs font-medium px-3 py-1.5 rounded-xl flex items-center gap-1 hover:bg-black transition shadow-sm">
+                    <i data-lucide="plus" class="w-3.5 h-3.5"></i> Thêm SP mới
+                </button>
+                <button onclick="openAdminDashboard()" class="bg-white border border-amber-300 text-amber-900 text-xs font-medium px-3 py-1.5 rounded-xl flex items-center gap-1 hover:bg-amber-100 transition">
+                    <i data-lucide="settings" class="w-3.5 h-3.5"></i> Cài đặt / Sao lưu
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Product Grid -->
+    <main class="max-w-3xl w-full mx-auto px-4 pt-4 flex-1">
+        <div class="flex items-center justify-between mb-3">
+            <p class="text-xs text-boutique-muted">
+                Hiển thị <strong id="showing-count" class="text-boutique-charcoal">0</strong> sản phẩm
+            </p>
+            <select id="sort-select" onchange="handleSort(this.value)" class="text-xs bg-transparent text-boutique-charcoal font-medium focus:outline-none cursor-pointer">
+                <option value="newest">Mới cập nhật</option>
+                <option value="price-asc">Giá: Thấp đến Cao</option>
+                <option value="price-desc">Giá: Cao đến Thấp</option>
+                <option value="brand">Thương hiệu (A-Z)</option>
+            </select>
+        </div>
+
+        <!-- Product Grid Container -->
+        <div id="product-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4">
+            <p class="col-span-full py-16 text-center text-xs text-boutique-muted">Đang tải sản phẩm...</p>
+        </div>
+
+        <!-- Empty State -->
+        <div id="empty-state" class="hidden py-16 text-center">
+            <div class="w-16 h-16 bg-boutique-blush rounded-full flex items-center justify-center mx-auto mb-3 text-boutique-roseDark">
+                <i data-lucide="package-search" class="w-8 h-8"></i>
+            </div>
+            <h3 class="text-base font-semibold text-boutique-charcoal">Không tìm thấy sản phẩm phù hợp</h3>
+            <p class="text-xs text-boutique-muted mt-1 max-w-xs mx-auto">Thử đổi từ khóa tìm kiếm hoặc chọn bộ lọc khác để xem thêm các món mini xinh xắn nhé!</p>
+            <button onclick="resetAllFilters()" class="mt-4 px-4 py-2 bg-boutique-charcoal text-white text-xs font-medium rounded-full hover:opacity-90 transition">
+                Xem tất cả sản phẩm
+            </button>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="max-w-3xl w-full mx-auto px-4 mt-12 pt-6 border-t border-boutique-border text-center text-xs text-boutique-muted">
+        <p class="font-serif font-semibold text-boutique-charcoal text-sm mb-1" id="footer-shop-name">Shop Mẹ Dâu - Mỹ Phẩm Mini & Sample</p>
+        <p>Cam kết 100% Auth • Tách set & Sample chuẩn hãng • Kiểm tra hàng trước khi thanh toán</p>
+        <div class="mt-4 flex items-center justify-center gap-4">
+            <button onclick="triggerAdminAccess()" class="inline-flex items-center gap-1.5 text-boutique-muted hover:text-boutique-charcoal transition px-3 py-1.5 rounded-full bg-white border border-boutique-border shadow-sm">
+                <i data-lucide="lock" class="w-3.5 h-3.5"></i>
+                <span id="footer-admin-text">Quản lý kho</span>
+            </button>
+        </div>
+    </footer>
+
+    <!-- Floating Cart Bar (Bottom) -->
+    <div id="floating-cart-bar" class="hidden fixed bottom-4 left-0 right-0 z-30 px-4 pointer-events-none">
+        <div class="max-w-md mx-auto pointer-events-auto">
+            <button onclick="openCartModal()" class="w-full bg-boutique-charcoal text-white rounded-2xl p-3.5 shadow-float flex items-center justify-between hover:bg-black transition transform active:scale-[0.98]">
+                <div class="flex items-center gap-3">
+                    <div class="relative bg-boutique-roseDark/20 p-2 rounded-xl text-boutique-rose">
+                        <i data-lucide="shopping-bag" class="w-5 h-5"></i>
+                        <span id="float-cart-qty" class="absolute -top-1.5 -right-1.5 bg-boutique-roseDark text-white text-[10px] font-bold w-5 h-5 rounded-full flex items-center justify-center">0</span>
+                    </div>
+                    <div class="text-left">
+                        <p class="text-[11px] text-gray-300">Giỏ hàng của bạn</p>
+                        <p id="float-cart-total" class="text-sm font-bold text-white">0đ</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-1.5 bg-boutique-roseDark text-white px-3.5 py-2 rounded-xl text-xs font-semibold">
+                    <span>Chốt đơn ngay</span>
+                    <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                </div>
+            </button>
+        </div>
+    </div>
+
+    <!-- ================= MODALS ================= -->
+
+    <!-- 1. Product Detail Modal (Customer View) -->
+    <div id="product-detail-modal" class="fixed inset-0 z-50 hidden bg-black/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl overflow-hidden shadow-2xl transform transition-all max-h-[90vh] flex flex-col">
+            <div class="relative bg-boutique-blush aspect-square max-h-72 w-full flex items-center justify-center overflow-hidden">
+                <img id="detail-img" src="" alt="" class="w-full h-full object-cover">
+                <button onclick="closeModal('product-detail-modal')" class="absolute top-3 right-3 w-9 h-9 rounded-full bg-white/90 text-boutique-charcoal flex items-center justify-center shadow-md hover:bg-white">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+                <span id="detail-status-badge" class="absolute top-3 left-3 px-3 py-1 rounded-full text-xs font-semibold shadow-sm"></span>
+            </div>
+            <div class="p-5 overflow-y-auto flex-1">
+                <div class="flex items-center justify-between gap-2">
+                    <span id="detail-brand" class="text-xs font-bold uppercase tracking-wider text-boutique-roseDark"></span>
+                    <span id="detail-category" class="text-[11px] bg-boutique-blush text-boutique-charcoal px-2.5 py-0.5 rounded-full font-medium"></span>
+                </div>
+                <h2 id="detail-name" class="text-lg font-bold text-boutique-charcoal mt-1 leading-snug"></h2>
+                <div class="flex items-baseline gap-3 mt-2">
+                    <span id="detail-price" class="text-xl font-bold text-boutique-roseDark"></span>
+                    <span id="detail-size" class="text-xs font-medium text-boutique-muted bg-gray-100 px-2 py-0.5 rounded"></span>
+                </div>
+                
+                <div class="mt-4 space-y-2 bg-boutique-cream p-3.5 rounded-2xl border border-boutique-border text-xs">
+                    <div class="flex justify-between">
+                        <span class="text-boutique-muted">Tình trạng kho:</span>
+                        <span id="detail-stock" class="font-semibold text-boutique-charcoal"></span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-boutique-muted">Ghi chú / Date:</span>
+                        <span id="detail-note" class="font-medium text-boutique-charcoal text-right"></span>
+                    </div>
+                </div>
+            </div>
+            <div class="p-4 border-t border-boutique-border bg-white">
+                <button id="detail-add-btn" class="w-full py-3.5 rounded-2xl bg-boutique-charcoal text-white font-semibold text-sm flex items-center justify-center gap-2 hover:bg-black transition">
+                    <i data-lucide="shopping-bag" class="w-4 h-4"></i>
+                    <span>Thêm vào giỏ hàng</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. Cart & Zalo Checkout Modal -->
+    <div id="cart-modal" class="fixed inset-0 z-50 hidden bg-black/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-3xl overflow-hidden shadow-2xl max-h-[92vh] flex flex-col">
+            <!-- Header -->
+            <div class="px-5 py-4 border-b border-boutique-border flex items-center justify-between bg-boutique-cream">
+                <div class="flex items-center gap-2">
+                    <i data-lucide="shopping-bag" class="w-5 h-5 text-boutique-roseDark"></i>
+                    <h3 class="font-bold text-base text-boutique-charcoal">Giỏ hàng & Chốt đơn</h3>
+                </div>
+                <button onclick="closeModal('cart-modal')" class="p-1.5 rounded-full hover:bg-boutique-blush text-boutique-muted">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- Body -->
+            <div class="p-5 overflow-y-auto flex-1 space-y-5">
+                <!-- Cart Items List -->
+                <div id="cart-items-container" class="space-y-3">
+                    <!-- Injected via JS -->
+                </div>
+
+                <!-- Customer Info Form -->
+                <div id="checkout-form-section" class="border-t border-boutique-border pt-4 space-y-3">
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-boutique-muted">Thông tin nhận hàng của bạn</h4>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-medium text-boutique-charcoal mb-1">Tên khách hàng *</label>
+                            <input type="text" id="cust-name" placeholder="VD: Chị Lan / Bé Vy" class="w-full border border-boutique-border rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-boutique-roseDark">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-boutique-charcoal mb-1">Số điện thoại *</label>
+                            <input type="tel" id="cust-phone" placeholder="VD: 0901234567" class="w-full border border-boutique-border rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-boutique-roseDark">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-boutique-charcoal mb-1">Địa chỉ / Tòa nhà / Ghi chú</label>
+                        <input type="text" id="cust-address" placeholder="VD: P1205 Tòa S2.02 Vinhomes Smart City..." class="w-full border border-boutique-border rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-boutique-roseDark">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Footer Actions -->
+            <div id="cart-footer" class="p-4 border-t border-boutique-border bg-boutique-cream space-y-3">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs text-boutique-muted">Tạm tính (<span id="modal-cart-count">0</span> món):</span>
+                    <span id="modal-cart-total" class="text-lg font-bold text-boutique-roseDark">0đ</span>
+                </div>
+                <div class="grid grid-cols-2 gap-2.5">
+                    <button onclick="copyOrderToClipboard()" class="py-3 px-3 rounded-xl border border-boutique-charcoal text-boutique-charcoal font-semibold text-xs sm:text-sm flex items-center justify-center gap-1.5 hover:bg-boutique-blush transition">
+                        <i data-lucide="copy" class="w-4 h-4"></i>
+                        <span>Copy đơn hàng</span>
+                    </button>
+                    <button onclick="sendOrderViaZalo()" class="py-3 px-3 rounded-xl bg-[#0068FF] text-white font-semibold text-xs sm:text-sm flex items-center justify-center gap-1.5 hover:bg-[#0055D4] transition shadow-sm">
+                        <i data-lucide="send" class="w-4 h-4"></i>
+                        <span>Gửi đơn qua Zalo</span>
+                    </button>
+                </div>
+                <p class="text-[11px] text-center text-boutique-muted">
+                    *Bấm "Gửi đơn qua Zalo" sẽ tự động copy nội dung đơn và mở Zalo của shop để bạn dán (Paste) gửi ngay!
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- 3. Admin PIN Login Modal -->
+    <div id="pin-modal" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-xs rounded-3xl p-6 text-center shadow-2xl">
+            <div class="w-12 h-12 rounded-full bg-boutique-blush text-boutique-roseDark flex items-center justify-center mx-auto mb-3">
+                <i data-lucide="key-round" class="w-6 h-6"></i>
+            </div>
+            <h3 class="font-bold text-base text-boutique-charcoal">Quản lý kho hàng</h3>
+            <p class="text-xs text-boutique-muted mt-1">Nhập mã PIN để mở khóa quyền chỉnh sửa</p>
+            
+            <input type="password" id="pin-input" maxlength="12" inputmode="numeric" placeholder="••••"
+                onkeyup="if(event.key==='Enter') verifyPin()"
+                class="mt-4 w-full text-center tracking-[0.5em] text-xl font-bold border border-boutique-border rounded-2xl py-3 focus:outline-none focus:border-boutique-roseDark bg-boutique-cream">
+            
+            <p id="pin-error" class="text-xs text-red-500 mt-2 hidden">Mã PIN không chính xác!</p>
+
+            <div class="grid grid-cols-2 gap-2 mt-5">
+                <button onclick="closeModal('pin-modal')" class="py-2.5 rounded-xl border border-boutique-border text-xs font-semibold text-boutique-muted hover:bg-gray-50">Hủy</button>
+                <button onclick="verifyPin()" class="py-2.5 rounded-xl bg-boutique-charcoal text-white text-xs font-semibold hover:bg-black">Mở khóa</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 4. Add / Edit Product Modal (Admin) -->
+    <div id="product-form-modal" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-3xl overflow-hidden shadow-2xl max-h-[92vh] flex flex-col">
+            <div class="px-5 py-4 border-b border-boutique-border flex items-center justify-between bg-boutique-cream">
+                <h3 id="form-modal-title" class="font-bold text-base text-boutique-charcoal">Thêm sản phẩm mới</h3>
+                <button onclick="closeModal('product-form-modal')" class="p-1.5 rounded-full hover:bg-boutique-blush text-boutique-muted">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <form id="product-form" onsubmit="saveProduct(event)" class="p-5 overflow-y-auto flex-1 space-y-4">
+                <input type="hidden" id="prod-id">
+                
+                <!-- Image Upload / URL -->
+                <div>
+                    <label class="block text-xs font-semibold text-boutique-charcoal mb-1.5">Hình ảnh sản phẩm</label>
+                    <div class="flex items-center gap-3">
+                        <div class="w-20 h-20 rounded-2xl bg-boutique-blush border border-boutique-border overflow-hidden shrink-0 flex items-center justify-center relative">
+                            <img id="prod-img-preview" src="https://placehold.co/200x200/FAF0EE/C87D84?text=Preview" class="w-full h-full object-cover">
+                        </div>
+                        <div class="flex-1 space-y-2">
+                            <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-boutique-blush text-boutique-roseDark text-xs font-semibold cursor-pointer hover:bg-boutique-rose/30 transition">
+                                <i data-lucide="camera" class="w-3.5 h-3.5"></i>
+                                <span>Chọn ảnh từ máy / ĐT</span>
+                                <input type="file" accept="image/*" onchange="handleImageUpload(event)" class="hidden">
+                            </label>
+                            <input type="text" id="prod-img-url" oninput="previewImageUrl(this.value)" placeholder="Hoặc dán link ảnh (URL) tại đây..." class="w-full border border-boutique-border rounded-xl px-3 py-1.5 text-xs focus:outline-none focus:border-boutique-roseDark">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Brand & Category -->
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-boutique-charcoal mb-1">Thương hiệu *</label>
+                        <input type="text" id="prod-brand" required list="brand-suggestions" placeholder="VD: Kiehl's, YSL..." class="w-full border border-boutique-border rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-boutique-roseDark">
+                        <datalist id="brand-suggestions">
+                            <option value="Kiehl's">
+                            <option value="YSL">
+                            <option value="Lancôme">
+                            <option value="L'Occitane">
+                            <option value="Charlotte Tilbury">
+                            <option value="Bobbi Brown">
+                            <option value="Estée Lauder">
+                            <option value="Dior">
+                            <option value="La Roche-Posay">
+                        </datalist>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-boutique-charcoal mb-1">Danh mục *</label>
+                        <select id="prod-category" class="w-full border border-boutique-border rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-boutique-roseDark bg-white">
+                            <option value="Skincare">Skincare (Dưỡng da)</option>
+                            <option value="Makeup">Makeup (Trang điểm)</option>
+                            <option value="Perfume">Nước hoa (Perfume)</option>
+                            <option value="CleansingSun">Chống nắng & Làm sạch</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Product Name -->
+                <div>
+                    <label class="block text-xs font-semibold text-boutique-charcoal mb-1">Tên sản phẩm *</label>
+                    <input type="text" id="prod-name" required placeholder="VD: Kem dưỡng ẩm Ultra Facial Cream" class="w-full border border-boutique-border rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-boutique-roseDark">
+                </div>
+
+                <!-- Size & Price -->
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-boutique-charcoal mb-1">Dung tích / Size *</label>
+                        <input type="text" id="prod-size" required placeholder="VD: 7ml, 15ml, Gói 1.5ml" class="w-full border border-boutique-border rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-boutique-roseDark">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-boutique-charcoal mb-1">Giá bán (VNĐ) *</label>
+                        <input type="number" id="prod-price" required min="0" step="1000" placeholder="VD: 120000" class="w-full border border-boutique-border rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-boutique-roseDark">
+                    </div>
+                </div>
+
+                <!-- Status & Stock Qty -->
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-boutique-charcoal mb-1">Trạng thái hàng</label>
+                        <select id="prod-status" class="w-full border border-boutique-border rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-boutique-roseDark bg-white">
+                            <option value="IN_STOCK">🟢 Sẵn hàng (In Stock)</option>
+                            <option value="PRE_ORDER">🟡 Đang về (Pre-order)</option>
+                            <option value="SOLD_OUT">⚪ Hết hàng (Sold Out)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-boutique-charcoal mb-1">Số lượng tồn kho</label>
+                        <input type="number" id="prod-stock" min="0" value="5" class="w-full border border-boutique-border rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-boutique-roseDark">
+                    </div>
+                </div>
+
+                <!-- Note / Date -->
+                <div>
+                    <label class="block text-xs font-semibold text-boutique-charcoal mb-1">Ghi chú ngắn (Date, tách set...)</label>
+                    <input type="text" id="prod-note" placeholder="VD: Date 2028, Tách set Sephora, Kèm túi giấy" class="w-full border border-boutique-border rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-boutique-roseDark">
+                </div>
+
+                <div class="pt-2 flex gap-2">
+                    <button type="button" onclick="closeModal('product-form-modal')" class="flex-1 py-3 rounded-xl border border-boutique-border text-xs font-semibold text-boutique-muted">Hủy</button>
+                    <button type="submit" class="flex-2 w-2/3 py-3 rounded-xl bg-boutique-charcoal text-white text-xs font-semibold hover:bg-black transition shadow-sm">
+                        Lưu sản phẩm
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 5. Admin Settings & Backup Modal -->
+    <div id="admin-dashboard-modal" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-3xl overflow-hidden shadow-2xl max-h-[92vh] flex flex-col">
+            <div class="px-5 py-4 border-b border-boutique-border flex items-center justify-between bg-boutique-cream">
+                <div class="flex items-center gap-2">
+                    <i data-lucide="settings" class="w-5 h-5 text-boutique-roseDark"></i>
+                    <h3 class="font-bold text-base text-boutique-charcoal">Cài đặt Cửa hàng & Dữ liệu</h3>
+                </div>
+                <button onclick="closeModal('admin-dashboard-modal')" class="p-1.5 rounded-full hover:bg-boutique-blush text-boutique-muted">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <div class="p-5 overflow-y-auto flex-1 space-y-6">
+                <!-- Shop Info Settings -->
+                <div class="space-y-3">
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-boutique-roseDark">1. Thông tin Cửa hàng</h4>
+                    <div>
+                        <label class="block text-xs font-medium text-boutique-charcoal mb-1">Tên Shop hiển thị</label>
+                        <input type="text" id="set-shop-name" class="w-full border border-boutique-border rounded-xl px-3 py-2 text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-boutique-charcoal mb-1">Mô tả ngắn dưới tên shop</label>
+                        <input type="text" id="set-shop-desc" class="w-full border border-boutique-border rounded-xl px-3 py-2 text-sm">
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-medium text-boutique-charcoal mb-1">SĐT Zalo nhận đơn *</label>
+                            <input type="tel" id="set-shop-zalo" placeholder="09xxxxxxxx" class="w-full border border-boutique-border rounded-xl px-3 py-2 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-boutique-charcoal mb-1">Đổi mã PIN Admin</label>
+                            <input type="password" id="set-admin-pin" maxlength="12" inputmode="numeric" autocomplete="new-password" placeholder="Để trống nếu không đổi" class="w-full border border-boutique-border rounded-xl px-3 py-2 text-sm">
+                            <p class="text-[10px] text-boutique-muted mt-1">4–12 chữ số. Đổi xong các máy khác sẽ bị đăng xuất.</p>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-boutique-charcoal mb-1">Thông báo chạy chữ đầu trang</label>
+                        <input type="text" id="set-promo-text" class="w-full border border-boutique-border rounded-xl px-3 py-2 text-sm">
+                    </div>
+                    <button onclick="saveShopSettings()" class="w-full py-2.5 rounded-xl bg-boutique-charcoal text-white text-xs font-semibold hover:bg-black transition">
+                        Lưu cài đặt Shop
+                    </button>
+                </div>
+
+                <!-- Data Backup & Restore -->
+                <div class="border-t border-boutique-border pt-4 space-y-3">
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-boutique-roseDark">2. Sao lưu & Chuyển dữ liệu sang máy khác</h4>
+                    <p class="text-xs text-boutique-muted">Dữ liệu được lưu trên máy chủ, mọi thiết bị đều thấy giống nhau. Bạn có thể tải file sao lưu, hoặc nạp file sao lưu (kể cả file từ bản cũ) — <strong>nạp file sẽ thay toàn bộ danh sách sản phẩm hiện tại</strong>.</p>
+                    
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <button onclick="exportDataJson()" class="py-2.5 px-3 rounded-xl bg-boutique-blush text-boutique-charcoal text-xs font-semibold flex items-center justify-center gap-1.5 hover:bg-boutique-rose/30 transition">
+                            <i data-lucide="download" class="w-4 h-4"></i>
+                            <span>Tải file sao lưu (.json)</span>
+                        </button>
+                        <label class="py-2.5 px-3 rounded-xl bg-boutique-blush text-boutique-charcoal text-xs font-semibold flex items-center justify-center gap-1.5 hover:bg-boutique-rose/30 transition cursor-pointer">
+                            <i data-lucide="upload" class="w-4 h-4"></i>
+                            <span>Nạp file sao lưu</span>
+                            <input type="file" accept=".json" onchange="importDataJson(event)" class="hidden">
+                        </label>
+                    </div>
+
+                    <div class="pt-1">
+                        <button onclick="copyRawDataCode()" class="w-full py-2 rounded-xl border border-boutique-border text-xs font-medium text-boutique-charcoal hover:bg-gray-50 flex items-center justify-center gap-1.5">
+                            <i data-lucide="clipboard-copy" class="w-3.5 h-3.5"></i>
+                            <span>Copy toàn bộ mã dữ liệu (JSON)</span>
+                        </button>
+                    </div>
+
+                    <div class="pt-2 flex items-center justify-end border-t border-dashed border-boutique-border">
+                        <button onclick="logoutAdmin()" class="text-xs text-red-600 font-semibold hover:underline flex items-center gap-1">
+                            <i data-lucide="log-out" class="w-3.5 h-3.5"></i> Thoát Admin
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Custom Toast Notification -->
+    <div id="toast-container" class="fixed top-14 left-1/2 -translate-x-1/2 z-[60] pointer-events-none transition-all duration-300 opacity-0 translate-y-[-10px]">
+        <div id="toast-box" class="bg-boutique-charcoal text-white text-xs font-medium px-4 py-2.5 rounded-full shadow-lg flex items-center gap-2 whitespace-nowrap">
+            <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i>
+            <span id="toast-message">Đã lưu thành công!</span>
+        </div>
+    </div>
+
+    <!-- Hidden textarea for reliable clipboard copy in iframes -->
+    <textarea id="clipboard-helper" class="fixed -left-[9999px] top-0 opacity-0"></textarea>
+    <script src="/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,31 @@
+{
+  "name": "shop-me-dau",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build:css": "tailwindcss -i ./src/styles.css -o ./public/styles.css --minify",
+    "watch:css": "tailwindcss -i ./src/styles.css -o ./public/styles.css --watch",
+    "dev": "npm run build:css && wrangler dev",
+    "deploy": "npm run build:css && wrangler deploy",
+    "db:migrate:local": "wrangler d1 migrations apply shop-me-dau-db --local",
+    "db:migrate:remote": "wrangler d1 migrations apply shop-me-dau-db --remote",
+    "seed:local": "node scripts/seed.mjs --local",
+    "seed:remote": "node scripts/seed.mjs --remote",
+    "set-pin": "node scripts/set-pin.mjs",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "hono": "^4.13.23"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261129.1",
+    "lucide": "^1.84.0",
+    "tailwindcss": "^3.4.19",
+    "typescript": "^7.0.2",
+    "wrangler": "^4.169.1"
+  },
+  "allowScripts": {
+    "workerd@1.20261127.1": true,
+    "esbuild@0.28.2": true
+  }
+}

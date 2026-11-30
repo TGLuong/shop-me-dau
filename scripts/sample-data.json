@@ -1,0 +1,98 @@
+{
+  "settings": {
+    "shopName": "Shop Mẹ Dâu - Mỹ Phẩm Mini & Sample",
+    "shopDesc": "Chuyên Sample & Minisize Chính Hãng - Bill Đầy Đủ",
+    "zaloPhone": "0901234567",
+    "promoText": "✨ Cam kết 100% hàng chính hãng chuẩn Auth - Đầy đủ Bill Sephora / Web hãng - Freeship đơn từ 500k ✨"
+  },
+  "products": [
+    {
+      "brand": "Kiehl's",
+      "name": "Kem dưỡng ẩm cấp nước Ultra Facial Cream",
+      "category": "Skincare",
+      "size": "7ml (Hũ mini)",
+      "price": 115000,
+      "status": "IN_STOCK",
+      "stock": 12,
+      "note": "Date 08/2028 • Tách set hãng",
+      "image": "https://images.unsplash.com/photo-1620916566398-39f1143ab7be?auto=format&fit=crop&w=500&q=80"
+    },
+    {
+      "brand": "YSL",
+      "name": "Son kem lì Tatouage Couture Velvet Cream #216",
+      "category": "Makeup",
+      "size": "Mini 1.2ml",
+      "price": 245000,
+      "status": "IN_STOCK",
+      "stock": 4,
+      "note": "Màu hồng đất siêu tôn da • Fullbox",
+      "image": "https://images.unsplash.com/photo-1586495777744-4413f21062fa?auto=format&fit=crop&w=500&q=80"
+    },
+    {
+      "brand": "Lancôme",
+      "name": "Nước hoa nữ La Vie Est Belle EDP",
+      "category": "Perfume",
+      "size": "5ml (Chấm)",
+      "price": 260000,
+      "status": "IN_STOCK",
+      "stock": 6,
+      "note": "Hương ngọt ngào sang trọng • Kèm hộp",
+      "image": "https://images.unsplash.com/photo-1594035910387-fea47794261f?auto=format&fit=crop&w=500&q=80"
+    },
+    {
+      "brand": "L'Occitane",
+      "name": "Kem dưỡng da tay Bơ Đậu Mỡ Shea Butter",
+      "category": "Skincare",
+      "size": "10ml (Tuýp mini)",
+      "price": 135000,
+      "status": "PRE_ORDER",
+      "stock": 10,
+      "note": "Hàng đang bay về cuối tuần • Date 2028",
+      "image": "https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?auto=format&fit=crop&w=500&q=80"
+    },
+    {
+      "brand": "Bobbi Brown",
+      "name": "Kem lót kiêm dưỡng Vitamin Enriched Face Base",
+      "category": "Makeup",
+      "size": "7ml (Hũ mini)",
+      "price": 195000,
+      "status": "IN_STOCK",
+      "stock": 8,
+      "note": "Bestseller giúp lớp nền căng bóng mịn mướt",
+      "image": "https://images.unsplash.com/photo-1617897903246-719242758050?auto=format&fit=crop&w=500&q=80"
+    },
+    {
+      "brand": "La Roche-Posay",
+      "name": "Kem chống nắng Anthelios UVMune 400 Fluid",
+      "category": "CleansingSun",
+      "size": "15ml (Tuýp)",
+      "price": 145000,
+      "status": "IN_STOCK",
+      "stock": 15,
+      "note": "Bản Pháp chuẩn Auth • Date 2027",
+      "image": "https://images.unsplash.com/photo-1556228578-0d85b1a4d571?auto=format&fit=crop&w=500&q=80"
+    },
+    {
+      "brand": "Charlotte Tilbury",
+      "name": "Kem dưỡng Magic Cream cấp ẩm căng bóng",
+      "category": "Skincare",
+      "size": "Gói sample 1.5ml",
+      "price": 45000,
+      "status": "SOLD_OUT",
+      "stock": 0,
+      "note": "Tạm hết hàng - Đang gom thêm",
+      "image": "https://images.unsplash.com/photo-1571781926291-c477ebfd024b?auto=format&fit=crop&w=500&q=80"
+    },
+    {
+      "brand": "Dior",
+      "name": "Nước hoa Miss Dior Blooming Bouquet EDT",
+      "category": "Perfume",
+      "size": "5ml (Mini)",
+      "price": 310000,
+      "status": "PRE_ORDER",
+      "stock": 5,
+      "note": "Bản nơ vải mới nhất • Nhận cọc giữ suất",
+      "image": "https://images.unsplash.com/photo-1541643600914-78b084683601?auto=format&fit=crop&w=500&q=80"
+    }
+  ]
+}
